@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Bugfix "Module icon recolors other icons"**: The extension icon carried its colors in a `<style>` block with
+generic class names. The backend module menu renders icons inline, so these rules applied to every other inlined
+icon and changed their colors, depending on which modules were shown. The colors are now presentation
+attributes on the shapes, and the icon looks the same as before.
+
 - **Feature "Environmental footprint"**: Every text-generating request is logged with an estimated
 energy use and CO₂e footprint, shown on the request detail, next to the cost in the Request Log list
 (sortable), as a card in the Request Log statistics, per configuration in the Providers overview,
