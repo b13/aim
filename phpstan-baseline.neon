@@ -246,20 +246,3 @@ parameters:
 			count: 2
 			path: Tests/Unit/Prompt/PromptFragmentRegistryTest.php
 
-		-
-			rawMessage: 'Offset 0 does not exist on array{}.'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: Tests/Unit/Provider/LiveModelDiscoveryCacheTest.php
-
-		-
-			rawMessage: 'Parameter #1 $array (array{}) to function array_values is empty, call has no effect.'
-			identifier: arrayValues.empty
-			count: 1
-			path: Tests/Unit/Provider/LiveModelDiscoveryCacheTest.php
-
-		-
-			rawMessage: 'Method B13\Aim\Tests\Unit\Provider\SymfonyAi\FactoryArgumentsTest::cases() should return array<string, array{array<string, string>, array<string, string>, array<string, string>}> but returns array{''endpoint-only bridge, migrated row'': array{array{endpoint: ''endpoint'', apiKey: null}, array{endpoint: ''http://localhost…'', api_key: ''''}, array{endpoint: ''http://localhost…''}}, ''endpoint-only bridge, unmigrated row'': array{array{endpoint: ''endpoint'', apiKey: null}, array{endpoint: '''', api_key: ''http://localhost…''}, array{endpoint: ''http://localhost…''}}, ''endpoint-only bridge naming it hostUrl'': array{array{endpoint: ''hostUrl'', apiKey: null}, array{endpoint: ''http://localhost…'', api_key: ''''}, array{hostUrl: ''http://localhost…''}}, ''credential-only bridge'': array{array{endpoint: null, apiKey: ''apiKey''}, array{endpoint: '''', api_key: ''sk-secret''}, array{apiKey: ''sk-secret''}}, ''bridge accepting both, gateway with base url and token'': array{array{endpoint: ''endpoint'', apiKey: ''apiKey''}, array{endpoint: ''https://gw/v1'', api_key: ''sk-secret''}, array{endpoint: ''https://gw/v1'', apiKey: ''sk-secret''}}, ''bridge accepting both, unmigrated row must not repeat the url as a credential'': array{array{endpoint: ''endpoint'', apiKey: ''apiKey''}, array{endpoint: '''', api_key: ''http://localhost…''}, array{endpoint: ''http://localhost…''}}, ''bridge accepting both, credential only'': array{array{endpoint: ''endpoint'', apiKey: ''apiKey''}, array{endpoint: '''', api_key: ''sk-secret''}, array{apiKey: ''sk-secret''}}}.'
-			identifier: return.type
-			count: 1
-			path: Tests/Unit/Provider/SymfonyAi/FactoryArgumentsTest.php

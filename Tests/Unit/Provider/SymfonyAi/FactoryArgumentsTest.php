@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 final class FactoryArgumentsTest extends TestCase
 {
     /**
-     * @return array<string, array{0: array<string, string>, 1: array<string, string>, 2: array<string, string>}>
+     * @return array<string, array{0: array<string, ?string>, 1: array<string, string>, 2: array<string, string>}>
      */
     public static function cases(): array
     {
