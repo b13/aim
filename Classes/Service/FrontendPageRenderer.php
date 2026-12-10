@@ -123,12 +123,12 @@ final class FrontendPageRenderer
     private function dispatchWithGlobalStateGuard(ServerRequestInterface $request, int $pageUid): ?\Psr\Http\Message\ResponseInterface
     {
         $previousWorkingDirectory = getcwd();
-        $hadBackendUser = array_key_exists('BE_USER', $GLOBALS);
-        $previousBackendUser = $GLOBALS['BE_USER'] ?? null;
-        $hadLanguageService = array_key_exists('LANG', $GLOBALS);
-        $previousLanguageService = $GLOBALS['LANG'] ?? null;
-        $hadRequest = array_key_exists('TYPO3_REQUEST', $GLOBALS);
-        $previousRequest = $GLOBALS['TYPO3_REQUEST'] ?? null;
+        $previousGlobals = [];
+        foreach (['BE_USER', 'LANG', 'TYPO3_REQUEST'] as $key) {
+            if (array_key_exists($key, $GLOBALS)) {
+                $previousGlobals[$key] = $GLOBALS[$key];
+            }
+        }
 
         $assetCollector = GeneralUtility::makeInstance(AssetCollector::class);
         $pageRenderer = GeneralUtility::makeInstance(PageRenderer::class);
@@ -147,20 +147,12 @@ final class FrontendPageRenderer
             return null;
         } finally {
             chdir($previousWorkingDirectory);
-            if ($hadBackendUser) {
-                $GLOBALS['BE_USER'] = $previousBackendUser;
-            } else {
-                unset($GLOBALS['BE_USER']);
-            }
-            if ($hadLanguageService) {
-                $GLOBALS['LANG'] = $previousLanguageService;
-            } else {
-                unset($GLOBALS['LANG']);
-            }
-            if ($hadRequest) {
-                $GLOBALS['TYPO3_REQUEST'] = $previousRequest;
-            } else {
-                unset($GLOBALS['TYPO3_REQUEST']);
+            foreach (['BE_USER', 'LANG', 'TYPO3_REQUEST'] as $key) {
+                if (array_key_exists($key, $previousGlobals)) {
+                    $GLOBALS[$key] = $previousGlobals[$key];
+                } else {
+                    unset($GLOBALS[$key]);
+                }
             }
             $assetCollector->updateState($previousAssetCollectorState);
             $pageRenderer->updateState($previousPageRendererState);

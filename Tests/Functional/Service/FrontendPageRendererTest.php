@@ -102,6 +102,21 @@ final class FrontendPageRendererTest extends FunctionalTestCase
         self::assertStringContainsString('Rendered by the frontend: Renamed', $html);
     }
 
+    #[Test]
+    public function restoresTheGlobalsTheFrontendRequestReplaces(): void
+    {
+        $backendUser = new \stdClass();
+        $GLOBALS['BE_USER'] = $backendUser;
+        unset($GLOBALS['LANG'], $GLOBALS['TYPO3_REQUEST']);
+
+        $html = $this->createRenderer()->renderPageHtml(1);
+
+        self::assertNotNull($html);
+        self::assertSame($backendUser, $GLOBALS['BE_USER']);
+        self::assertArrayNotHasKey('LANG', $GLOBALS);
+        self::assertArrayNotHasKey('TYPO3_REQUEST', $GLOBALS);
+    }
+
     private function createRenderer(): FrontendPageRenderer
     {
         return new FrontendPageRenderer(
