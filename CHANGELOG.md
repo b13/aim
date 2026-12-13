@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Feature "Metadata and safety identifier for the provider"**: Requests to the `openai` and `openresponses`
+bridges can carry key/value metadata (for example a run id a gateway counts by) and a safety identifier for the
+end user. Set them with `->providerMetadata()` and `->safetyIdentifier()` on the request builder, or with the
+`provider_metadata` and `safety_identifier` keys of `ProviderMetadata` in a request's metadata. The safety
+identifier is sent as an HMAC of the given value, never as given. Other providers, and requests without these
+keys, are sent exactly as before. See `Documentation/ProviderConfiguration.md`.
+
 - **Feature "Environmental footprint"**: Every text-generating request is logged with an estimated
 energy use and CO₂e footprint, shown on the request detail, next to the cost in the Request Log list
 (sortable), as a card in the Request Log statistics, per configuration in the Providers overview,

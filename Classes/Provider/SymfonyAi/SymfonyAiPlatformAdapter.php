@@ -29,6 +29,7 @@ use B13\Aim\Request\ImageGenerationRequest;
 use B13\Aim\Request\Message\AbstractMessage;
 use B13\Aim\Request\Message\AssistantMessage;
 use B13\Aim\Request\Message\ToolMessage;
+use B13\Aim\Request\ProviderMetadata;
 use B13\Aim\Request\TextGenerationRequest;
 use B13\Aim\Request\ToolCallingRequest;
 use B13\Aim\Request\ToolDefinition;
@@ -97,6 +98,7 @@ class SymfonyAiPlatformAdapter implements
     private readonly bool $factoryAcceptsEndpoint;
     private readonly bool $factoryAcceptsApiKey;
     private readonly bool $factoryAcceptsHttpClient;
+    private readonly bool $acceptsProviderMetadata;
 
     /**
      * @param string $factoryClass Fully-qualified class name of the bridge's Factory
@@ -110,6 +112,7 @@ class SymfonyAiPlatformAdapter implements
         private readonly CredentialRedactor $redactor = new CredentialRedactor(),
     ) {
         $this->maxTokensKey = self::resolveMaxTokensKey($factoryClass);
+        $this->acceptsProviderMetadata = self::supportsProviderMetadata($factoryClass);
         $parameters = self::resolveFactoryParameterNames($factoryClass);
         $this->endpointParam = $parameters['endpoint'] ?? 'endpoint';
         $this->factoryAcceptsEndpoint = isset($parameters['endpoint']);
@@ -166,7 +169,7 @@ class SymfonyAiPlatformAdapter implements
 
         try {
             $platform = $this->getPlatform($request->configuration);
-            $options = $this->buildOptions($request->maxTokens, $request->temperature);
+            $options = $this->buildOptions($request->maxTokens, $request->temperature, $this->providerMetadataOptions($request->metadata));
             $result = $this->invoke($platform, $request->configuration->model, $messages, $options);
             return $this->toTextResponse($result, $request->configuration);
         } catch (\Throwable $e) {
@@ -181,7 +184,7 @@ class SymfonyAiPlatformAdapter implements
             Message::ofUser($request->prompt),
         );
 
-        $extra = [];
+        $extra = $this->providerMetadataOptions($request->metadata);
         if ($request->responseFormat !== null) {
             $extra['response_format'] = $request->responseFormat->toArray();
         }
@@ -213,7 +216,7 @@ class SymfonyAiPlatformAdapter implements
 
         try {
             $platform = $this->getPlatform($request->configuration);
-            $options = $this->buildOptions($request->maxTokens, $request->temperature);
+            $options = $this->buildOptions($request->maxTokens, $request->temperature, $this->providerMetadataOptions($request->metadata));
             $result = $this->invoke($platform, $request->configuration->model, $messages, $options);
             return $this->toTextResponse($result, $request->configuration);
         } catch (\Throwable $e) {
@@ -226,7 +229,7 @@ class SymfonyAiPlatformAdapter implements
         $stream = $request->stream ?? false;
         $messages = $this->buildMessageBag($request->messages, $request->systemPrompt);
 
-        $extra = [];
+        $extra = $this->providerMetadataOptions($request->metadata);
         if ($request->responseFormat !== null) {
             $extra['response_format'] = $request->responseFormat->toArray();
         }
@@ -273,7 +276,7 @@ class SymfonyAiPlatformAdapter implements
             $request->tools,
         );
 
-        $extra = ['tools' => $tools];
+        $extra = ['tools' => $tools] + $this->providerMetadataOptions($request->metadata);
         if ($request->stream) {
             $extra['stream'] = true;
         }
@@ -753,6 +756,40 @@ class SymfonyAiPlatformAdapter implements
             $result->getResult();
             return $result;
         }
+    }
+
+    /**
+     * The `metadata` and `safety_identifier` options a caller set through
+     * ProviderMetadata, for a bridge whose API takes them. Every other bridge
+     * gets none, since an unknown body field fails the request there.
+     *
+     * @param array<array-key, mixed> $requestMetadata
+     * @return array<string, mixed>
+     */
+    private function providerMetadataOptions(array $requestMetadata): array
+    {
+        if (!$this->acceptsProviderMetadata) {
+            return [];
+        }
+        $dropped = [];
+        $options = ProviderMetadata::toProviderOptions($requestMetadata, $dropped);
+        if ($dropped !== []) {
+            GeneralUtility::makeInstance(LogManager::class)
+                ->getLogger(self::class)
+                ->warning('Left out provider metadata: ' . implode(' ', $dropped));
+        }
+        return $options;
+    }
+
+    /**
+     * Whether a bridge sends `metadata` and `safety_identifier` on: the OpenAI
+     * Responses API and the Open Responses bridge merge every option into the
+     * request body as is.
+     */
+    public static function supportsProviderMetadata(string $factoryClass): bool
+    {
+        return str_contains($factoryClass, '\\Bridge\\OpenAi\\')
+            || str_contains($factoryClass, '\\Bridge\\OpenResponses\\');
     }
 
     /**
