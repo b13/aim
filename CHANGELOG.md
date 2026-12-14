@@ -65,6 +65,9 @@ configuration, and the client a listener sets, which must implement
 when the provider for a configuration is created, which happens once per configuration and process,
 so a listener cannot vary the client per request.
 
+- **Task "Footer link"**: The b13 footer line at the bottom of the backend modules now links to
+`https://b13.com/typo3-extensions` directly instead of an address that only redirects there.
+
 ## 0.5.1
 
 Bugfix release: pages rendered for content extraction no longer reach the page cache, bridge capabilities follow
