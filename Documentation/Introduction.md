@@ -325,4 +325,4 @@ GPL-2.0-or-later
 
 ## Credits
 
-Created with 🧡 by [Oli Bartsch](https://github.com/o-ba) for [b13 GmbH, Stuttgart](https://b13.com).
+Created with 🧡 by [Oli Bartsch](https://github.com/o-ba) for [b13 GmbH, Stuttgart](https://b13.com/?utm_source=aim&utm_medium=readme).
