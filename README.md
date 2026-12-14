@@ -35,7 +35,7 @@ Nothing about a provider, a key or a model lives in the calling extension.
 
 > **New to AiM?** Read the [Introduction](Documentation/Introduction.md) for a non-technical overview of what AiM does, why it exists, and how it works for administrators and extension developers.
 
-> **Alpha state.** AiM is under active development. The API is functional but may change before 1.0. We'd love your feedback: [open an issue](https://github.com/b13/aim/issues) or reach out at [b13.com](https://b13.com).
+> **Alpha state.** AiM is under active development. The API is functional but may change before 1.0. We'd love your feedback: [open an issue](https://github.com/b13/aim/issues) or reach out at [b13.com](https://b13.com/?utm_source=aim&utm_medium=readme).
 
 ## Quick start
 
@@ -144,4 +144,10 @@ The environmental footprint estimate ports parts of [EcoLogits](https://github.c
 
 ## Credits
 
-Created with 🧡 by [Oli Bartsch](https://github.com/o-ba) for [b13 GmbH, Stuttgart](https://b13.com).
+AiM was created by Oli Bartsch and is maintained by
+[b13 GmbH](https://b13.com/?utm_source=aim&utm_medium=readme), Stuttgart, Germany.
+
+[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=aim&utm_medium=readme)
+that help us deliver value in client projects. As part of our work, we focus on
+testing and best practices to ensure long-term performance, reliability, and
+results in all our code.
