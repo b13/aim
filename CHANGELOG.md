@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Documentation "Moved to b13.com"**: The documentation is published at
+https://b13.com/typo3-extensions/aim/documentation, imported from `Documentation/` with the new
+`Documentation/Index.md`. The GitHub Pages site at b13.github.io/aim and its build script are gone; the README
+and the `homepage` and `support.docs` links in `composer.json` point to b13.com.
+
 - **Bugfix "Module icon recolors other icons"**: The extension icon carried its colors in a `<style>` block with
 generic class names. The backend module menu renders icons inline, so these rules applied to every other inlined
 icon and changed their colors, depending on which modules were shown. The colors are now presentation
