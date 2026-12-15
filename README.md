@@ -35,7 +35,7 @@ Nothing about a provider, a key or a model lives in the calling extension.
 
 > **New to AiM?** Read the [Introduction](Documentation/Introduction.md) for a non-technical overview of what AiM does, why it exists, and how it works for administrators and extension developers.
 
-> **Alpha state.** AiM is under active development. The API is functional but may change before 1.0. We'd love your feedback: [open an issue](https://github.com/b13/aim/issues) or reach out at [b13.com](https://b13.com/?utm_source=aim&utm_medium=readme).
+> **Alpha state.** AiM is under active development. The API is functional but may change before 1.0. We'd love your feedback: [open an issue](https://github.com/b13/aim/issues) or reach out at [b13.com](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=aim).
 
 ## Quick start
 
@@ -113,8 +113,8 @@ Then create a provider configuration in the backend, under Admin Tools > AiM > P
 
 ## Documentation
 
-📖 **[Read the guides at b13.github.io/aim](https://b13.github.io/aim/docs/introduction.html)**. The same pages as
-below, beautifully rendered rather than raw.
+📖 **[Read the documentation on b13.com](https://b13.com/typo3-extensions/aim/documentation?utm_source=readme&utm_medium=referral&utm_campaign=aim)**. The same
+chapters as below, rendered and searchable.
 
 | Guide | What it covers |
 |---|---|
@@ -145,9 +145,9 @@ The environmental footprint estimate ports parts of [EcoLogits](https://github.c
 ## Credits
 
 AiM was created by Oli Bartsch and is maintained by
-[b13 GmbH](https://b13.com/?utm_source=aim&utm_medium=readme), Stuttgart, Germany.
+[b13 GmbH](https://b13.com/?utm_source=readme&utm_medium=referral&utm_campaign=aim), Stuttgart, Germany.
 
-[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=aim&utm_medium=readme)
+[Find more TYPO3 extensions we have developed](https://b13.com/typo3-extensions?utm_source=readme&utm_medium=referral&utm_campaign=aim)
 that help us deliver value in client projects. As part of our work, we focus on
 testing and best practices to ensure long-term performance, reliability, and
 results in all our code.
