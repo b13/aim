@@ -233,7 +233,7 @@ final class AiRequestBuilder
      */
     public function metadata(array $metadata): self
     {
-        $this->metadata = [...$this->metadata, ...$metadata];
+        $this->metadata = ProviderMetadata::merge($this->metadata, $metadata);
         return $this;
     }
 
@@ -247,8 +247,7 @@ final class AiRequestBuilder
      */
     public function providerMetadata(array $metadata): self
     {
-        $current = $this->metadata[ProviderMetadata::METADATA] ?? [];
-        $this->metadata[ProviderMetadata::METADATA] = [...(is_array($current) ? $current : []), ...$metadata];
+        $this->metadata = ProviderMetadata::merge($this->metadata, [ProviderMetadata::METADATA => $metadata]);
         return $this;
     }
 

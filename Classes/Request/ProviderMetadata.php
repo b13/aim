@@ -43,6 +43,25 @@ final class ProviderMetadata
     public const MAX_VALUE_LENGTH = 512;
 
     /**
+     * Merges request metadata as withMetadata() and the request builder do:
+     * a later value replaces an earlier one, except for the provider metadata
+     * pairs, which are merged pair by pair. Keys are kept as they are, numeric
+     * ones included.
+     *
+     * @param array<array-key, mixed> $metadata
+     * @param array<array-key, mixed> $additional
+     * @return array<array-key, mixed>
+     */
+    public static function merge(array $metadata, array $additional): array
+    {
+        $merged = array_replace($metadata, $additional);
+        if (is_array($metadata[self::METADATA] ?? null) && is_array($additional[self::METADATA] ?? null)) {
+            $merged[self::METADATA] = array_replace($metadata[self::METADATA], $additional[self::METADATA]);
+        }
+        return $merged;
+    }
+
+    /**
      * The provider options for a request's metadata: `metadata` and
      * `safety_identifier`, each only when set.
      *
@@ -61,7 +80,12 @@ final class ProviderMetadata
 
         $identifier = $requestMetadata[self::SAFETY_IDENTIFIER] ?? '';
         if (is_scalar($identifier) && (string)$identifier !== '') {
-            $options['safety_identifier'] = self::hashSafetyIdentifier((string)$identifier);
+            $hashed = self::hashSafetyIdentifier((string)$identifier);
+            if ($hashed === null) {
+                $dropped[] = 'The safety identifier is left out because $GLOBALS[\'TYPO3_CONF_VARS\'][\'SYS\'][\'encryptionKey\'] is empty.';
+            } else {
+                $options['safety_identifier'] = $hashed;
+            }
         }
 
         return $options;
@@ -71,10 +95,16 @@ final class ProviderMetadata
      * The identifier is hashed with the installation's encryption key, so no
      * user name or email address leaves the installation, the same user always
      * maps to the same value, and the result fits the 64-character limit.
+     *
+     * Without an encryption key the hash would be the same on every such
+     * installation, so a user name could be guessed back: then there is none.
      */
-    public static function hashSafetyIdentifier(string $identifier): string
+    public static function hashSafetyIdentifier(string $identifier): ?string
     {
         $key = (string)($GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] ?? '');
+        if ($key === '') {
+            return null;
+        }
         return hash_hmac('sha256', 'aim-safety-identifier:' . $identifier, $key);
     }
 
@@ -97,7 +127,12 @@ final class ProviderMetadata
 
         $normalized = [];
         foreach ($pairs as $key => $value) {
-            $key = (string)$key;
+            // PHP turns a numeric key such as '123' into an int, and a list
+            // would go out as a JSON array, which both APIs reject.
+            if (!is_string($key)) {
+                $dropped[] = sprintf('Key "%s" is numeric; keys must contain a non-digit.', $key);
+                continue;
+            }
             if ($key === '' || mb_strlen($key) > self::MAX_KEY_LENGTH) {
                 $dropped[] = sprintf('Key "%s" is empty or longer than %d characters.', $key, self::MAX_KEY_LENGTH);
                 continue;

@@ -64,6 +64,54 @@ final class ProviderMetadataTest extends TestCase
     }
 
     #[Test]
+    public function numericKeysAreLeftOutSoMetadataStaysAJsonObject(): void
+    {
+        $dropped = [];
+        $options = ProviderMetadata::toProviderOptions(
+            [ProviderMetadata::METADATA => ['x', '123' => 'y', 'run_id' => 'run-42']],
+            $dropped,
+        );
+
+        self::assertSame(['metadata' => ['run_id' => 'run-42']], $options);
+        self::assertCount(2, $dropped);
+
+        $dropped = [];
+        self::assertSame([], ProviderMetadata::toProviderOptions([ProviderMetadata::METADATA => ['x', 'y']], $dropped));
+        self::assertCount(2, $dropped);
+    }
+
+    #[Test]
+    public function withoutAnEncryptionKeyNoSafetyIdentifierIsSent(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] = '';
+        $dropped = [];
+
+        $options = ProviderMetadata::toProviderOptions([
+            ProviderMetadata::METADATA => ['run_id' => 'run-42'],
+            ProviderMetadata::SAFETY_IDENTIFIER => 'editor',
+        ], $dropped);
+
+        self::assertSame(['metadata' => ['run_id' => 'run-42']], $options);
+        self::assertNull(ProviderMetadata::hashSafetyIdentifier('editor'));
+        self::assertCount(1, $dropped);
+    }
+
+    #[Test]
+    public function mergeCombinesProviderMetadataPairsAndKeepsKeys(): void
+    {
+        $merged = ProviderMetadata::merge(
+            ['extension' => 'a', 7 => 'seven', ProviderMetadata::METADATA => ['run_id' => 'run-1', 'n' => '1']],
+            ['extension' => 'b', ProviderMetadata::METADATA => ['n' => '2', 'instance' => 'abc']],
+        );
+
+        self::assertSame([
+            'extension' => 'b',
+            7 => 'seven',
+            ProviderMetadata::METADATA => ['run_id' => 'run-1', 'n' => '2', 'instance' => 'abc'],
+        ], $merged);
+    }
+
+    #[Test]
     public function aNonArrayMetadataValueIsReported(): void
     {
         $dropped = [];

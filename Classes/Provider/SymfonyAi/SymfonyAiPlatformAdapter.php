@@ -184,13 +184,16 @@ class SymfonyAiPlatformAdapter implements
             Message::ofUser($request->prompt),
         );
 
-        $extra = $this->providerMetadataOptions($request->metadata);
+        $extra = [];
         if ($request->responseFormat !== null) {
             $extra['response_format'] = $request->responseFormat->toArray();
         }
-        $options = $this->buildOptions($request->maxTokens, $request->temperature, $extra);
-
         try {
+            $options = $this->buildOptions(
+                $request->maxTokens,
+                $request->temperature,
+                $extra + $this->providerMetadataOptions($request->metadata),
+            );
             $platform = $this->getPlatform($request->configuration);
             $result = $this->invoke($platform, $request->configuration->model, $messages, $options);
             return $this->toTextResponse($result, $request->configuration);
@@ -229,16 +232,19 @@ class SymfonyAiPlatformAdapter implements
         $stream = $request->stream ?? false;
         $messages = $this->buildMessageBag($request->messages, $request->systemPrompt);
 
-        $extra = $this->providerMetadataOptions($request->metadata);
+        $extra = [];
         if ($request->responseFormat !== null) {
             $extra['response_format'] = $request->responseFormat->toArray();
         }
         if ($stream) {
             $extra['stream'] = true;
         }
-        $options = $this->buildOptions($request->maxTokens, $request->temperature, $extra);
-
         try {
+            $options = $this->buildOptions(
+                $request->maxTokens,
+                $request->temperature,
+                $extra + $this->providerMetadataOptions($request->metadata),
+            );
             $platform = $this->getPlatform($request->configuration);
             $result = $this->invoke($platform, $request->configuration->model, $messages, $options);
 
@@ -276,13 +282,16 @@ class SymfonyAiPlatformAdapter implements
             $request->tools,
         );
 
-        $extra = ['tools' => $tools] + $this->providerMetadataOptions($request->metadata);
+        $extra = ['tools' => $tools];
         if ($request->stream) {
             $extra['stream'] = true;
         }
-        $options = $this->buildOptions($request->maxTokens, $request->temperature, $extra);
-
         try {
+            $options = $this->buildOptions(
+                $request->maxTokens,
+                $request->temperature,
+                $extra + $this->providerMetadataOptions($request->metadata),
+            );
             $platform = $this->getPlatform($request->configuration);
             $result = $this->invoke($platform, $request->configuration->model, $messages, $options);
 

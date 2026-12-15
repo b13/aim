@@ -19,6 +19,7 @@ use B13\Aim\Request\ConversationRequest;
 use B13\Aim\Request\Message\UserMessage;
 use B13\Aim\Request\ProviderMetadata;
 use B13\Aim\Request\VisionRequest;
+use B13\Aim\Tests\Unit\Provider\Fixtures\ResponsesFactoryWithoutProviderMetadata;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\AI\Platform\Bridge\OpenResponses\Factory as OpenResponsesFactory;
@@ -85,15 +86,22 @@ final class ProviderMetadataRequestBodyTest extends UnitTestCase
     }
 
     #[Test]
-    public function bridgesWithoutSupportGetNoProviderMetadataOptions(): void
+    public function bridgesWithoutSupportSendNeitherField(): void
     {
-        $adapter = new SymfonyAiPlatformAdapter('Symfony\\AI\\Platform\\Bridge\\Anthropic\\Factory');
-        $options = (new \ReflectionMethod($adapter, 'providerMetadataOptions'))->invoke($adapter, [
-            ProviderMetadata::METADATA => ['run_id' => 'run-42'],
-            ProviderMetadata::SAFETY_IDENTIFIER => 'editor',
-        ]);
+        // Same request body format as Open Responses, but a bridge AiM does not
+        // know to take the fields.
+        $this->adapter(ResponsesFactoryWithoutProviderMetadata::class)->processConversationRequest(new ConversationRequest(
+            configuration: $this->configuration(),
+            messages: [new UserMessage('Hi')],
+            metadata: [
+                ProviderMetadata::METADATA => ['run_id' => 'run-42'],
+                ProviderMetadata::SAFETY_IDENTIFIER => 'editor',
+            ],
+        ));
 
-        self::assertSame([], $options);
+        self::assertCount(1, $this->sentBodies);
+        self::assertArrayNotHasKey('metadata', $this->sentBodies[0]);
+        self::assertArrayNotHasKey('safety_identifier', $this->sentBodies[0]);
     }
 
     #[Test]
@@ -106,7 +114,10 @@ final class ProviderMetadataRequestBodyTest extends UnitTestCase
         self::assertFalse(SymfonyAiPlatformAdapter::supportsProviderMetadata('Symfony\\AI\\Platform\\Bridge\\Ollama\\Factory'));
     }
 
-    private function adapter(): SymfonyAiPlatformAdapter
+    /**
+     * @param class-string $factoryClass
+     */
+    private function adapter(string $factoryClass = OpenResponsesFactory::class): SymfonyAiPlatformAdapter
     {
         $client = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
             $this->sentBodies[] = json_decode((string)$options['body'], true, 512, JSON_THROW_ON_ERROR);
@@ -138,7 +149,7 @@ final class ProviderMetadataRequestBodyTest extends UnitTestCase
             }
         });
 
-        return new SymfonyAiPlatformAdapter(OpenResponsesFactory::class, 'endpoint');
+        return new SymfonyAiPlatformAdapter($factoryClass, 'endpoint');
     }
 
     private function configuration(): ProviderConfiguration

@@ -184,7 +184,7 @@ $response = $this->ai->request()
     ->send();
 ```
 
-On a request object, pass them in its `metadata` argument or add them with `withMetadata()`:
+On a request object, pass them in its `metadata` argument or add them with `withMetadata()`. Both the builder and `withMetadata()` merge the `provider_metadata` pairs with what is already set, so a middleware adding a pair keeps the caller's pairs; a later value for the same key wins:
 
 ```php
 $request = $request->withMetadata([
@@ -193,12 +193,15 @@ $request = $request->withMetadata([
 ]);
 ```
 
+`provider_metadata` and `safety_identifier` are reserved metadata keys. A caller that already used either name for its own purposes should rename it, otherwise its value is sent to the provider.
+
 What is sent:
 
 - Only bridges whose API takes both fields get them: `openai` and `openresponses`. Every other provider, including a fallback to one, receives the request as before, since an unknown field in the body fails the request there.
 - Only vision, text generation, translation, conversation and tool calling requests carry them. Embedding and image generation requests do not.
-- Metadata follows the OpenAI limits: at most 16 pairs, keys up to 64 and values up to 512 characters. Values are sent as strings (`true`/`false` for booleans). A pair over a limit, or with a value that is not a scalar, is left out rather than shortened, and a warning is logged.
+- Metadata follows the OpenAI limits: at most 16 pairs, keys up to 64 and values up to 512 characters. Keys must not be numeric (`'123'` included), since PHP turns them into integers and the metadata would no longer be a JSON object. Values are sent as strings (`true`/`false` for booleans). A pair over a limit, with a numeric key, or with a value that is not a scalar, is left out rather than shortened, and a warning is logged.
 - The safety identifier is never sent as given. AiM sends an HMAC-SHA256 of it, keyed with the installation's `encryptionKey`, so no user name or email address leaves the installation, the same user always gives the same 64-character value, and the value fits the provider's limit.
+- Without an `encryptionKey` the hash would be the same on every such installation and could be guessed back, so no safety identifier is sent then, and a warning is logged.
 - Without either key, the request body is exactly as before. The request's `user` argument is not turned into a safety identifier on its own; set one explicitly.
 
 Fixed headers for every request of a configuration still go through `ModifySymfonyAiHttpClientEvent`. The HTTP client is cached per configuration, so per-request values such as a run id belong in `provider_metadata`.

@@ -7,7 +7,9 @@ bridges can carry key/value metadata (for example a run id a gateway counts by) 
 end user. Set them with `->providerMetadata()` and `->safetyIdentifier()` on the request builder, or with the
 `provider_metadata` and `safety_identifier` keys of `ProviderMetadata` in a request's metadata. The safety
 identifier is sent as an HMAC of the given value, never as given. Other providers, and requests without these
-keys, are sent exactly as before. See `Documentation/ProviderConfiguration.md`.
+keys, are sent exactly as before. `provider_metadata` and `safety_identifier` are now reserved request metadata
+keys: a caller already using either name for its own purposes should rename it. See
+`Documentation/ProviderConfiguration.md`.
 
 - **Documentation "Moved to b13.com"**: The documentation is published at
 https://b13.com/typo3-extensions/aim/documentation, imported from `Documentation/` with the new
