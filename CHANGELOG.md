@@ -9,6 +9,11 @@ end user. Set them with `->providerMetadata()` and `->safetyIdentifier()` on the
 identifier is sent as an HMAC of the given value, never as given. Other providers, and requests without these
 keys, are sent exactly as before. See `Documentation/ProviderConfiguration.md`.
 
+- **Documentation "Moved to b13.com"**: The documentation is published at
+https://b13.com/typo3-extensions/aim/documentation, imported from `Documentation/` with the new
+`Documentation/Index.md`. The GitHub Pages site at b13.github.io/aim and its build script are gone; the README
+and the `homepage` and `support.docs` links in `composer.json` point to b13.com.
+
 - **Bugfix "Module icon recolors other icons"**: The extension icon carried its colors in a `<style>` block with
 generic class names. The backend module menu renders icons inline, so these rules applied to every other inlined
 icon and changed their colors, depending on which modules were shown. The colors are now presentation
@@ -71,6 +76,9 @@ configuration, and the client a listener sets, which must implement
 `Symfony\Contracts\HttpClient\HttpClientInterface`, is passed to the factory. The event is dispatched
 when the provider for a configuration is created, which happens once per configuration and process,
 so a listener cannot vary the client per request.
+
+- **Task "Footer link"**: The b13 footer line at the bottom of the backend modules now links to
+`https://b13.com/typo3-extensions` directly instead of an address that only redirects there.
 
 ## 0.5.1
 
