@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Bugfix "Provider credentials in fallback errors"**: `RetryWithFallbackMiddleware` returned the message of an
+exception it caught in `TextResponse::$errors`, and logged the message of a failing fallback provider, without
+passing either through `CredentialRedactor`. A provider that throws instead of going through
+`SymfonyAiPlatformAdapter`, for example with `Invalid API key <key>`, therefore handed its key to the caller and to
+the log. Both messages are now redacted against the key of the configuration that failed, as the adapter already
+does for the bundled bridges.
+
 - **Documentation "Moved to b13.com"**: The documentation is published at
 https://b13.com/typo3-extensions/aim/documentation, imported from `Documentation/` with the new
 `Documentation/Index.md`. The GitHub Pages site at b13.github.io/aim and its build script are gone; the README
