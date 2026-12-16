@@ -15,6 +15,7 @@ namespace B13\Aim\Middleware;
 use B13\Aim\Attribute\AsAiMiddleware;
 use B13\Aim\Domain\Model\ProviderConfiguration;
 use B13\Aim\Provider\AiProviderInterface;
+use B13\Aim\Provider\CredentialRedactor;
 use B13\Aim\Provider\FallbackChain;
 use B13\Aim\Request\AiRequestInterface;
 use B13\Aim\Response\TextResponse;
@@ -31,14 +32,24 @@ use Psr\Log\LoggerInterface;
  * when using dispatchWithFallback(). Each fallback attempt goes through
  * the full inner middleware chain (logging, cost tracking, etc.), so
  * failed attempts are logged individually.
+ *
+ * Exceptions caught here never went through SymfonyAiPlatformAdapter's own
+ * redaction: a custom provider that throws, or anything thrown further down
+ * the chain. Their message is redacted against the key of the configuration
+ * that failed before it is returned or logged.
  */
 #[AsAiMiddleware(priority: 100)]
 final class RetryWithFallbackMiddleware implements AiMiddlewareInterface
 {
     private ?FallbackChain $fallbackChain = null;
 
+    /**
+     * @param CredentialRedactor $redactor Defaulted rather than required, so code constructing
+     *                                     the middleware itself keeps working unchanged.
+     */
     public function __construct(
         private readonly LoggerInterface $logger,
+        private readonly CredentialRedactor $redactor = new CredentialRedactor(),
     ) {}
 
     public function setFallbackChain(FallbackChain $chain): void
@@ -63,7 +74,7 @@ final class RetryWithFallbackMiddleware implements AiMiddlewareInterface
                 return $response;
             }
         } catch (\Throwable $e) {
-            $response = new TextResponse('', errors: [$e->getMessage()]);
+            $response = new TextResponse('', errors: [$this->redactor->redact($e->getMessage(), $configuration->apiKey)]);
         }
 
         // A governance refusal is about the caller, not the provider. Every
@@ -113,7 +124,7 @@ final class RetryWithFallbackMiddleware implements AiMiddlewareInterface
                 $this->logger->warning(sprintf(
                     'Fallback provider "%s" also failed: %s',
                     $fallback->manifest->identifier,
-                    $e->getMessage(),
+                    $this->redactor->redact($e->getMessage(), $fallback->configuration->apiKey),
                 ));
             }
         }

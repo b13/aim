@@ -26,6 +26,7 @@ use B13\Aim\Response\TextResponse;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -142,17 +143,82 @@ final class RetryWithFallbackMiddlewareTest extends TestCase
         self::assertNull($context->fallbackInfo, 'A refusal must not be reported as a fallback.');
     }
 
+    /**
+     * A provider that throws instead of going through SymfonyAiPlatformAdapter
+     * never had its message redacted, so a key quoted in the exception was
+     * handed to the caller in TextResponse::$errors.
+     */
+    #[Test]
+    public function aThrownProviderErrorIsReturnedWithoutTheConfiguredKey(): void
+    {
+        $middleware = new RetryWithFallbackMiddleware(new NullLogger());
+
+        $response = $middleware->process(
+            $this->createStub(AiRequestInterface::class),
+            $this->createStub(AiProviderInterface::class),
+            $this->configuration(1, 'custom', 'primary-secret-0123456789'),
+            $this->handler(static function (AiRequestInterface $request, AiProviderInterface $provider, ProviderConfiguration $configuration): TextResponse {
+                throw new \RuntimeException('Invalid API key ' . $configuration->apiKey);
+            }),
+        );
+
+        self::assertSame(['Invalid API key ***'], $response->errors);
+    }
+
+    /**
+     * The fallback sweep logs every fallback that throws, and reports the
+     * primary's error as the fallback reason. Both must be redacted, each
+     * against the key of the configuration that failed.
+     */
+    #[Test]
+    public function aThrowingFallbackIsLoggedWithoutEitherKey(): void
+    {
+        $warnings = [];
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->method('warning')->willReturnCallback(static function (string|\Stringable $message) use (&$warnings): void {
+            $warnings[] = (string)$message;
+        });
+
+        $primary = $this->configuration(1, 'openai', 'primary-secret-0123456789');
+        $middleware = new RetryWithFallbackMiddleware($logger);
+        $middleware->setFallbackChain(new FallbackChain(
+            new ResolvedProvider($this->manifest('openai'), $primary),
+            new ResolvedProvider($this->manifest('anthropic'), $this->configuration(2, 'anthropic', 'fallback-secret-9876543210')),
+        ));
+
+        $context = new RequestContext();
+        $attempts = 0;
+        $response = $middleware->process(
+            $this->createStub(AiRequestInterface::class),
+            $this->createStub(AiProviderInterface::class),
+            $primary,
+            new AiMiddlewareHandler(
+                static function (AiRequestInterface $request, AiProviderInterface $provider, ProviderConfiguration $configuration) use (&$attempts): TextResponse {
+                    $attempts++;
+                    throw new \RuntimeException('Invalid API key ' . $configuration->apiKey);
+                },
+                $context,
+            ),
+        );
+
+        self::assertSame(2, $attempts, 'The fallback should have been tried.');
+        self::assertSame(['Invalid API key ***'], $response->errors);
+        self::assertSame(['Fallback provider "anthropic" also failed: Invalid API key ***'], $warnings);
+        self::assertStringNotContainsString('primary-secret-0123456789', $context->fallbackInfo['reason'] ?? '');
+    }
+
     private function handler(callable $callback): AiMiddlewareHandler
     {
         return new AiMiddlewareHandler($callback, new RequestContext());
     }
 
-    private function configuration(int $uid, string $provider): ProviderConfiguration
+    private function configuration(int $uid, string $provider, string $apiKey = ''): ProviderConfiguration
     {
         return new ProviderConfiguration([
             'uid' => $uid,
             'ai_provider' => $provider,
             'model' => 'a-model',
+            'api_key' => $apiKey,
             'disabled' => 0,
         ]);
     }
