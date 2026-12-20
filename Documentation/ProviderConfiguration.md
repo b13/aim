@@ -184,7 +184,7 @@ $response = $this->ai->request()
     ->send();
 ```
 
-On a request object, pass them in its `metadata` argument or add them with `withMetadata()`. Both the builder and `withMetadata()` merge the `provider_metadata` pairs with what is already set, so a middleware adding a pair keeps the caller's pairs; a later value for the same key wins:
+On a request object, pass them in its `metadata` argument or add them with `withMetadata()`. Both the builder and `withMetadata()` merge the `provider_metadata` pairs with what is already set, so a middleware adding a pair keeps the caller's pairs; a later value for the same key wins, and `null` removes a pair:
 
 ```php
 $request = $request->withMetadata([

@@ -111,7 +111,8 @@ final class ProviderMetadata
     /**
      * Keeps string keys with scalar values, as strings. A pair over the
      * provider's limits is left out rather than shortened, because a cut value
-     * (a run id, say) would be wrong rather than incomplete.
+     * (a run id, say) would be wrong rather than incomplete. A null value
+     * removes a pair set before, so it is left out without a warning.
      *
      * @param list<string> $dropped
      * @return array<string, string>
@@ -127,6 +128,9 @@ final class ProviderMetadata
 
         $normalized = [];
         foreach ($pairs as $key => $value) {
+            if ($value === null) {
+                continue;
+            }
             // PHP turns a numeric key such as '123' into an int, and a list
             // would go out as a JSON array, which both APIs reject.
             if (!is_string($key)) {

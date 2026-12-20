@@ -18,8 +18,13 @@ use B13\Aim\Provider\SymfonyAi\SymfonyAiPlatformAdapter;
 use B13\Aim\Request\ConversationRequest;
 use B13\Aim\Request\Message\UserMessage;
 use B13\Aim\Request\ProviderMetadata;
+use B13\Aim\Request\TextGenerationRequest;
+use B13\Aim\Request\ToolCallingRequest;
+use B13\Aim\Request\ToolDefinition;
+use B13\Aim\Request\TranslationRequest;
 use B13\Aim\Request\VisionRequest;
 use B13\Aim\Tests\Unit\Provider\Fixtures\ResponsesFactoryWithoutProviderMetadata;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\AI\Platform\Bridge\OpenResponses\Factory as OpenResponsesFactory;
@@ -44,20 +49,55 @@ final class ProviderMetadataRequestBodyTest extends UnitTestCase
         $this->sentBodies = [];
     }
 
-    #[Test]
-    public function visionRequestSendsMetadataAndHashedSafetyIdentifier(): void
+    /**
+     * @return iterable<string, array{\Closure(SymfonyAiPlatformAdapter, ProviderConfiguration, array<array-key, mixed>): object}>
+     */
+    public static function requestTypeProvider(): iterable
     {
-        $response = $this->adapter()->processVisionRequest(new VisionRequest(
-            configuration: $this->configuration(),
+        yield 'vision' => [static fn(SymfonyAiPlatformAdapter $adapter, ProviderConfiguration $configuration, array $metadata): object => $adapter->processVisionRequest(new VisionRequest(
+            configuration: $configuration,
             imageData: base64_encode('fake-image'),
             mimeType: 'image/jpeg',
             prompt: 'Describe the image.',
-            metadata: [
-                'extension' => 'descriptive_images',
-                ProviderMetadata::METADATA => ['run_id' => 'run-42', 'languages' => 3],
-                ProviderMetadata::SAFETY_IDENTIFIER => 'editor',
-            ],
-        ));
+            metadata: $metadata,
+        ))];
+        yield 'text generation' => [static fn(SymfonyAiPlatformAdapter $adapter, ProviderConfiguration $configuration, array $metadata): object => $adapter->processTextGenerationRequest(new TextGenerationRequest(
+            configuration: $configuration,
+            prompt: 'Write a headline.',
+            metadata: $metadata,
+        ))];
+        yield 'translation' => [static fn(SymfonyAiPlatformAdapter $adapter, ProviderConfiguration $configuration, array $metadata): object => $adapter->processTranslationRequest(new TranslationRequest(
+            configuration: $configuration,
+            text: 'Hallo',
+            sourceLanguage: 'de',
+            targetLanguage: 'en',
+            metadata: $metadata,
+        ))];
+        yield 'conversation' => [static fn(SymfonyAiPlatformAdapter $adapter, ProviderConfiguration $configuration, array $metadata): object => $adapter->processConversationRequest(new ConversationRequest(
+            configuration: $configuration,
+            messages: [new UserMessage('Hi')],
+            metadata: $metadata,
+        ))];
+        yield 'tool calling' => [static fn(SymfonyAiPlatformAdapter $adapter, ProviderConfiguration $configuration, array $metadata): object => $adapter->processToolCallingRequest(new ToolCallingRequest(
+            configuration: $configuration,
+            messages: [new UserMessage('Hi')],
+            tools: [new ToolDefinition(name: 'get_page', description: 'Returns a page', parameters: ['type' => 'object', 'properties' => []])],
+            metadata: $metadata,
+        ))];
+    }
+
+    /**
+     * @param \Closure(SymfonyAiPlatformAdapter, ProviderConfiguration, array<array-key, mixed>): object $send
+     */
+    #[Test]
+    #[DataProvider('requestTypeProvider')]
+    public function requestSendsMetadataAndHashedSafetyIdentifier(\Closure $send): void
+    {
+        $response = $send($this->adapter(), $this->configuration(), [
+            'extension' => 'descriptive_images',
+            ProviderMetadata::METADATA => ['run_id' => 'run-42', 'languages' => 3],
+            ProviderMetadata::SAFETY_IDENTIFIER => 'editor',
+        ]);
 
         self::assertSame([], $response->errors);
         self::assertCount(1, $this->sentBodies);

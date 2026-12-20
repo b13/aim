@@ -112,6 +112,19 @@ final class ProviderMetadataTest extends TestCase
     }
 
     #[Test]
+    public function aNullValueRemovesAPairWithoutAWarning(): void
+    {
+        $metadata = ProviderMetadata::merge(
+            [ProviderMetadata::METADATA => ['run_id' => 'run-1', 'batch' => 'x']],
+            [ProviderMetadata::METADATA => ['batch' => null]],
+        );
+        $dropped = [];
+
+        self::assertSame(['metadata' => ['run_id' => 'run-1']], ProviderMetadata::toProviderOptions($metadata, $dropped));
+        self::assertSame([], $dropped);
+    }
+
+    #[Test]
     public function aNonArrayMetadataValueIsReported(): void
     {
         $dropped = [];

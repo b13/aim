@@ -240,10 +240,11 @@ final class AiRequestBuilder
     /**
      * Key/value pairs for the provider itself, sent as the request's
      * `metadata` where the provider takes it (OpenAI, Open Responses), e.g. a
-     * run id a gateway counts by. Merged into what is already set. At most 16
-     * pairs, keys up to 64 and values up to 512 characters.
+     * run id a gateway counts by. Merged into what is already set; a null
+     * value removes a pair. At most 16 pairs, keys up to 64 and values up to
+     * 512 characters.
      *
-     * @param array<string, scalar> $metadata
+     * @param array<string, scalar|null> $metadata
      */
     public function providerMetadata(array $metadata): self
     {

@@ -8,8 +8,9 @@ end user. Set them with `->providerMetadata()` and `->safetyIdentifier()` on the
 `provider_metadata` and `safety_identifier` keys of `ProviderMetadata` in a request's metadata. The safety
 identifier is sent as an HMAC of the given value, never as given. Other providers, and requests without these
 keys, are sent exactly as before. `provider_metadata` and `safety_identifier` are now reserved request metadata
-keys: a caller already using either name for its own purposes should rename it. See
-`Documentation/ProviderConfiguration.md`.
+keys: a caller already using either name for its own purposes should rename it. `withMetadata()` and the
+builder's `metadata()` now keep numeric keys and let a later value replace an earlier one, where they appended
+and renumbered before. See `Documentation/ProviderConfiguration.md`.
 
 - **Documentation "Moved to b13.com"**: The documentation is published at
 https://b13.com/typo3-extensions/aim/documentation, imported from `Documentation/` with the new
