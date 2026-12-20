@@ -59,7 +59,7 @@ final class TranslationRequest implements AiRequestInterface, SupportsSystemProm
     {
         return new static(...array_merge(
             get_object_vars($this),
-            ['metadata' => [...$this->metadata, ...$additional]],
+            ['metadata' => ProviderMetadata::merge($this->metadata, $additional)],
         ));
     }
 

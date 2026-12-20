@@ -35,6 +35,12 @@ interface AiRequestInterface
     /**
      * Return a copy of this request with additional metadata merged in.
      *
+     * A later value replaces an earlier one for the same key, and keys are
+     * kept as they are, numeric ones included. The reserved key
+     * ProviderMetadata::METADATA is merged pair by pair instead, so the pairs
+     * a caller set survive; a null value removes a pair. See ProviderMetadata
+     * for the reserved keys, whose values are sent to the provider.
+     *
      * Example:
      *     $request = $request->withMetadata(['my_extension.context' => $value]);
      *     return $next->handle($request, $provider, $configuration);

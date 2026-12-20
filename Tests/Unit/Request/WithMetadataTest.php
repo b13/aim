@@ -18,6 +18,7 @@ use B13\Aim\Request\ConversationRequest;
 use B13\Aim\Request\EmbeddingRequest;
 use B13\Aim\Request\ImageGenerationRequest;
 use B13\Aim\Request\Message\UserMessage;
+use B13\Aim\Request\ProviderMetadata;
 use B13\Aim\Request\TextGenerationRequest;
 use B13\Aim\Request\ToolCallingRequest;
 use B13\Aim\Request\ToolDefinition;
@@ -139,6 +140,29 @@ final class WithMetadataTest extends TestCase
             ['existing' => 'value', 'shared' => 'last', 'first' => 1, 'second' => 2],
             $this->metadataOf($enriched),
         );
+    }
+
+    #[Test]
+    #[DataProvider('requestProvider')]
+    public function providerMetadataPairsAreMergedNotReplaced(AiRequestInterface $request): void
+    {
+        $enriched = $request
+            ->withMetadata([ProviderMetadata::METADATA => ['run_id' => 'run-1', 'shared' => 'old']])
+            ->withMetadata([ProviderMetadata::METADATA => ['instance' => 'abc', 'shared' => 'new']]);
+
+        self::assertSame(
+            ['run_id' => 'run-1', 'shared' => 'new', 'instance' => 'abc'],
+            $this->metadataOf($enriched)[ProviderMetadata::METADATA],
+        );
+    }
+
+    #[Test]
+    #[DataProvider('requestProvider')]
+    public function numericKeysAreKeptInsteadOfRenumbered(AiRequestInterface $request): void
+    {
+        $enriched = $request->withMetadata([123 => 'x']);
+
+        self::assertSame('x', $this->metadataOf($enriched)[123]);
     }
 
     private function metadataOf(AiRequestInterface $request): array

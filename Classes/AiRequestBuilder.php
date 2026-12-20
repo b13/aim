@@ -21,6 +21,7 @@ use B13\Aim\Prompt\PromptOverrideNormalizer;
 use B13\Aim\Provider\ProviderResolver;
 use B13\Aim\Provider\ResolvedProvider;
 use B13\Aim\Request\ImageGenerationRequest;
+use B13\Aim\Request\ProviderMetadata;
 use B13\Aim\Request\ResponseFormat;
 use B13\Aim\Request\TextGenerationRequest;
 use B13\Aim\Request\TranslationRequest;
@@ -232,7 +233,33 @@ final class AiRequestBuilder
      */
     public function metadata(array $metadata): self
     {
-        $this->metadata = [...$this->metadata, ...$metadata];
+        $this->metadata = ProviderMetadata::merge($this->metadata, $metadata);
+        return $this;
+    }
+
+    /**
+     * Key/value pairs for the provider itself, sent as the request's
+     * `metadata` where the provider takes it (OpenAI, Open Responses), e.g. a
+     * run id a gateway counts by. Merged into what is already set; a null
+     * value removes a pair. At most 16 pairs, keys up to 64 and values up to
+     * 512 characters.
+     *
+     * @param array<string, scalar|null> $metadata
+     */
+    public function providerMetadata(array $metadata): self
+    {
+        $this->metadata = ProviderMetadata::merge($this->metadata, [ProviderMetadata::METADATA => $metadata]);
+        return $this;
+    }
+
+    /**
+     * Identifies the end user to the provider's abuse detection, sent hashed
+     * as `safety_identifier` where the provider takes it (OpenAI, Open
+     * Responses). Pass a stable value such as the backend user name.
+     */
+    public function safetyIdentifier(string $identifier): self
+    {
+        $this->metadata[ProviderMetadata::SAFETY_IDENTIFIER] = $identifier;
         return $this;
     }
 
